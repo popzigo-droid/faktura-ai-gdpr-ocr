@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Faktúra AI — 100 % Lokálne GDPR spracovanie PDF faktúr do Excelu, KROS a Pohody</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --card: #101725;
+    --card2: #151f32;
+    --border: #24324c;
+    --gold: #eeb95d;
+    --cyan: #4fc3ff;
+    --green: #29c785;
+    --text: #edf2fa;
+    --muted: #93a4be;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #121c30 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 34px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .logo { font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; }
+  .logo span { color: var(--text); font-weight: 400; font-size: 13px; margin-left: 8px; color: var(--muted); }
+  .pill {
+    background: rgba(41,199,133,0.14); border: 1px solid rgba(41,199,133,0.45);
+    color: var(--green); font-size: 11px; font-weight: 700; padding: 5px 12px;
+    border-radius: 999px; letter-spacing: 0.4px;
+  }
+  .hero {
+    display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 26px; align-items: center;
+    margin-bottom: 34px;
+  }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: 36px; line-height: 1.18; margin-bottom: 14px; }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero p { color: var(--muted); font-size: 15.5px; margin-bottom: 20px; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .hb {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 11px; font-size: 12px; color: var(--cyan); font-weight: 600;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; margin-bottom: 22px;
+  }
+  .card h2 { font-size: 18px; color: var(--gold); margin-bottom: 12px; }
+  .card h3 { font-size: 14px; color: var(--cyan); margin-bottom: 8px; }
+  .btn {
+    border: none; border-radius: 9px; padding: 11px 16px; font-size: 13px;
+    font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-gold { background: var(--gold); color: #10151f; }
+  .btn-green { background: linear-gradient(135deg, #27c281, #179863); color: #fff; }
+  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid #304464; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  textarea {
+    width: 100%; min-height: 145px; background: #0a0f19; color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px; padding: 12px;
+    font-family: Consolas, monospace; font-size: 12.5px; resize: vertical;
+  }
+  .dropzone {
+    border: 1.5px dashed #385075; border-radius: 10px; padding: 16px;
+    text-align: center; color: var(--muted); background: rgba(79,195,255,0.04);
+    margin-bottom: 12px; cursor: pointer; font-size: 13px;
+  }
+  .dropzone:hover { border-color: var(--cyan); color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 14px; }
+  th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--card2); color: var(--gold); font-size: 11.5px; text-transform: uppercase; }
+  .ok { color: var(--green); font-weight: 700; }
+  .warn { color: #ff7b72; font-weight: 700; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .roi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
+  @media (max-width: 720px) { .roi-grid { grid-template-columns: 1fr; } }
+  .roi-box {
+    background: #0a101b; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; text-align: center;
+  }
+  .roi-big { font-size: 32px; font-weight: 800; color: var(--green); }
+  .roi-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--gold); margin: 6px 0 12px; }
+  .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .pricing { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  }
+  .tier.featured { border-color: var(--gold); box-shadow: 0 0 24px rgba(238,185,93,0.12); }
+  .price { font-size: 30px; font-weight: 800; color: var(--gold); }
+  .price small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .tier ul { list-style: none; font-size: 13px; color: #d3deef; display: flex; flex-direction: column; gap: 6px; }
+  .tier li::before { content: "✓ "; color: var(--green); font-weight: 800; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 32px; border-top: 1px solid var(--border); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div class="logo">Faktúra AI <span>SK / CZ Lokálny GDPR Extraktor</span></div>
+    <div class="pill">🔒 100 % OFFLINE &amp; GDPR / EU AI ACT COMPLIANT</div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h1>Prepis PDF faktúr do <em>Excelu, KROS a Pohody</em> za 1 sekundu — bez cloudu.</h1>
+      <p>Ušetrite 15 až 40 hodín mesačne ručného prepisovania dodávateľských faktúr. Nástroj beží <strong>100 % lokálne vo vašom Windows počítači</strong> — žiadne firemné faktúry, IČO ani IBANy sa nikdy neposielajú do zahraničných cloudov.</p>
+      <div class="hero-badges">
+        <span class="hb">✓ Excel (.xlsx) so vzorcami</span>
+        <span class="hb">✓ Pohoda Stormware (.xml)</span>
+        <span class="hb">✓ KROS / Money S3 (.csv)</span>
+        <span class="hb">✓ Kontrola súčtu DPH &amp; IBAN</span>
+      </div>
+      <div class="row-actions">
+        <a class="btn btn-gold" href="#demo">▶ Vyskúšať živé demo zadarmo</a>
+        <a class="btn btn-ghost" href="#cennik">Pozrieť cenník (od 99 €)</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h3>📊 Rýchla ROI kalkulačka úspory</h3>
+      <label style="font-size:12.5px;">Počet prijatých faktúr mesačne: <strong id="lblCount" style="color:var(--gold);">180 ks</strong></label>
+      <input id="rngCount" type="range" min="20" max="1500" step="10" value="180" />
+      <label style="font-size:12.5px;">Hodinová sadzba účtovníka / administratívy: <strong id="lblRate" style="color:var(--gold);">18 €/hod</strong></label>
+      <input id="rngRate" type="range" min="10" max="45" step="1" value="18" />
+      <div class="roi-box">
+        <div class="roi-big" id="roiEur">2 592 € / rok</div>
+        <div class="roi-sub" id="roiHours">Ušetrených ~12,0 hodín každý mesiac (pri 4 min/faktúra ručne)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="demo">
+    <h2>⚡ Živé GDPR Demo priamo v prehliadači (0 bajtov na server)</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Nahrajte ľubovoľný `.txt` súbor alebo vložte text zo svojej SK/CZ PDF faktúry (alebo kliknite na ukážkovú dávku 3 faktúr nižšie). Všetko spracovanie prebieha lokálne vo vašom prehliadači.</p>
+
+    <label class="dropzone" for="fileIn">
+      📂 Kliknite alebo sem pretiahnite textové/CSV faktúry (.txt) — spracuje sa lokálne v prehliadači
+      <input id="fileIn" type="file" multiple accept=".txt,.csv" style="display:none;" />
+    </label>
+
+    <textarea id="invText" placeholder="Vložte text faktúry (Dodávateľ, IČO, DIČ, IČ DPH, IBAN, Variabilný symbol, Základ DPH, DPH, Celkom na úhradu)..."></textarea>
+
+    <div class="row-actions">
+      <button class="btn btn-gold" onclick="loadSampleBatch()">📄 Načítať ukážkovú dávku (3 SK/CZ faktúry)</button>
+      <button class="btn btn-green" onclick="parseFromTextarea()">⚙ Extrahovať údaje teraz</button>
+      <button class="btn btn-ghost" onclick="downloadCSV()">⬇ Stiahnuť CSV (Excel / KROS)</button>
+      <button class="btn btn-ghost" onclick="downloadPohodaXML()">⬇ Stiahnuť Pohoda XML</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table id="resTable">
+        <thead>
+          <tr>
+            <th>Číslo faktúry</th>
+            <th>Dodávateľ</th>
+            <th>IČO</th>
+            <th>IČ DPH</th>
+            <th>IBAN</th>
+            <th>VS</th>
+            <th>Splatnosť</th>
+            <th class="num">Základ DPH</th>
+            <th class="num">DPH</th>
+            <th class="num">Celkom</th>
+            <th>Validácia</th>
+          </tr>
+        </thead>
+        <tbody id="resBody">
+          <tr><td colspan="11" style="text-align:center;color:var(--muted);padding:18px;">Kliknite na „Načítať ukážkovú dávku“ pre okamžitú ukážku extrakcie a exportu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" id="cennik">
+    <h2>💼 Transparentný cenník pre firmy a účtovné kancelárie (SK / CZ)</h2>
+    <div class="pricing">
+      <div class="tier">
+        <div>
+          <h3>Desktop Nástroj (Živnostník / s.r.o.)</h3>
+          <div class="price">99 € <small>jednorazovo</small></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 12px;">Bez mesačných poplatkov, doživotná lokálna licencia na váš Windows PC.</p>
+          <ul>
+            <li>Hromadné spracovanie priečinka PDF faktúr</li>
+            <li>Automatický export do Excel (.xlsx), CSV a Pohoda XML</li>
+            <li>Automatická kontrola IČO, IBAN a súčtu DPH</li>
+            <li>100 % lokálny beh (GDPR bezpečné)</li>
+            <li>Dodanie a zaškolenie do 48 hodín</li>
+          </ul>
+        </div>
+        <a class="btn btn-ghost" href="mailto:popzigo@gmail.com?subject=Objednavka%20Faktura%20AI%20Desktop%20(99%20EUR)&body=Dobry%20den,%20mam%20zaujem%20o%20lokalny%20nastroj%20Faktura%20AI%20Desktop%20(99%20EUR).%20Pouzivame%20uctovny%20system:%20">Objednať Desktop (99 €)</a>
+      </div>
+
+      <div class="tier featured">
+        <div>
+          <h3>Firemná Automatizácia PRO (ERP)</h3>
+          <div class="price">790 € <small>jednorazovo</small></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 12px;">Kompletné nasadenie na mieru pre firmy a účtovníkov s 100+ faktúrami mesačne.</p>
+          <ul>
+            <li>Automatické čítanie priamo z e-mailovej schránky faktury@...</li>
+            <li>Lokálne AI/OCR aj pre naskenované (obrázkové) PDF faktúry</li>
+            <li>Priamy importný profil pre Pohoda, KROS Omega/Alfa alebo Money S3</li>
+            <li>Vlastné pravidlá párovania dodávateľov a upozornenie na duplicity</li>
+            <li>EU AI Act &amp; GDPR dokumentácia + 30 dní podpory v cene</li>
+          </ul>
+        </div>
+        <a class="btn btn-gold" href="mailto:popzigo@gmail.com?subject=Dopyt%20Firemna%20Automatizacia%20Faktura%20AI%20(790%20EUR)&body=Dobry%20den,%20chceme%20nezavaznu%20ukazku%20na%20nasich%203%20vzorovych%20fakturach.%20Mesacny%20objem%20faktur:%20">Vyžiadať ukážku na vašich faktúrach</a>
+      </div>
+
+      <div class="tier">
+        <div>
+          <h3>Účtovná kancelária — Správa</h3>
+          <div class="price">129 € <small>/ mesiac</small></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 12px;">Pre účtovné firmy s viacerými klientmi a priebežným pridávaním nových dodávateľov.</p>
+          <ul>
+            <li>Neobmedzený počet spracovaných PDF faktúr (0 € za tokeny)</li>
+            <li>Pridávanie nových formátov dodávateľov do 24 h</li>
+            <li>Prioritná podpora a aktualizácie pre zmeny DPH / XML schém</li>
+            <li>Možnosť lokálneho RAG firemného asistenta pre zmluvy a cenníky</li>
+          </ul>
+        </div>
+        <a class="btn btn-ghost" href="mailto:popzigo@gmail.com?subject=Dopyt%20Uctovna%20Kancelaria%20Faktura%20AI%20(129%20EUR%2Fmes)">Dohodnúť konzultáciu (15 min)</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Faktúra AI — Lokálne GDPR riešenia pre slovenské a české firmy · Všetky výpočty v tomto deme bežia 100 % lokálne vo vašom prehliadači.
+  </div>
+</div>
+
+<script>
+let currentRows = [];
+
+function parseMoney(v) {
+  if (!v) return 0;
+  let c = v.replace(/\u00a0/g, '').replace(/\s+/g, '').replace(/€|EUR|Kč|CZK/gi, '');
+  if (c.includes(',') && c.includes('.')) {
+    c = c.lastIndexOf(',') > c.lastIndexOf('.') ? c.replace(/\./g, '').replace(',', '.') : c.replace(/,/g, '');
+  } else if (c.includes(',')) {
+    c = c.replace(',', '.');
+  }
+  const n = parseFloat(c);
+  return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+}
+
+function findFirst(txt, pats) {
+  for (const p of pats) {
+    const m = txt.match(p);
+    if (m && m[1]) return m[1].trim();
+  }
+  return '';
+}
+
+function extractOne(rawText) {
+  const t = rawText.replace(/\r/g, '\n');
+  const invNo = findFirst(t, [
+    /(?:Fakt[uú]ra\s*(?:[čc]\.?|cislo|číslo)?|Invoice\s*(?:No\.?|#)?)\s*[:#]?\s*([A-Z0-9][A-Z0-9/\-]{3,24})/i,
+    /(?:[ČC][ií]slo\s+dokladu|Doklad)\s*[:#]?\s*([A-Z0-9][A-Z0-9/\-]{3,24})/i,
+  ]);
+  const supplier = findFirst(t, [/(?:Dod[aá]vate[lľ]|Supplier)\s*[:\n]+\s*([^\n]{3,80})/i]);
+  const ico = findFirst(t, [/I[ČC]O\s*[:]?\s*([0-9]{6,10})/i]);
+  const icDph = findFirst(t, [/I[ČC]\s*DPH\s*[:]?\s*((?:SK|CZ|DE|AT|PL|HU)[0-9]{8,12})/i, /\b((?:SK|CZ)[0-9]{8,10})\b/]);
+  const iban = findFirst(t, [
+    /IBAN\s*[:]?[ \t]*((?:SK|CZ)[0-9]{2}(?:[ \t]?[0-9]{4}){5})/,
+    /IBAN\s*[:]?[ \t]*([A-Z]{2}[0-9]{2}(?:[ \t]?[0-9A-Z]{4}){3,5})/,
+    /\b((?:SK|CZ)[0-9]{2}(?:[ \t]?[0-9]{4}){5})\b/
+  ]).replace(/\s+/g, '');
+  const vs = findFirst(t, [/(?:Variabiln[yý]\s*symbol|VS|Var\.?\s*sym\.?)\s*[:]?\s*([0-9]{3,16})/i]) || invNo.replace(/\D/g, '');
+  const issue = findFirst(t, [/(?:D[aá]tum\s*vystavenia|Vystaven[eé])\s*[:]?\s*([0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2})/i]);
+  const due = findFirst(t, [/(?:D[aá]tum\s*splatnosti|Splatnos[tť])\s*[:]?\s*([0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2})/i]);
+
+  const mNum = '([0-9]{1,3}(?:[ \\u00a0.,][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2}))';
+  let base = parseMoney(findFirst(t, [new RegExp('(?:Z[aá]klad\\s*DPH|Cena\\s*bez\\s*DPH)\\s*[:]?\\s*' + mNum, 'i')]));
+  let vat = parseMoney(findFirst(t, [new RegExp('(?:DPH\\s*(?:23|20|21|19|10|5)\\s*%?|Suma\\s*DPH)\\s*[:]?\\s*' + mNum, 'i')]));
+  let total = parseMoney(findFirst(t, [
+    new RegExp('(?:Celkom\\s*na\\s*[uú]hradu|Spolu\\s*na\\s*[uú]hradu|Celkem\\s*k\\s*[uú]hrad[eě]|K\\s*[uú]hrade)\\s*[:]?\\s*' + mNum, 'i'),
+    new RegExp('(?:Spolu\\s*s\\s*DPH|Celkom\\s*s\\s*DPH|Celkom)\\s*[:]?\\s*' + mNum, 'i'),
+  ]));
+  if (!total && (base || vat)) total = Math.round((base + vat) * 100) / 100;
+  if (!base && total && vat) base = Math.round((total - vat) * 100) / 100;
+
+  const errs = [];
+  if (!invNo) errs.push('chýba č. faktúry');
+  if (!ico) errs.push('chýba IČO');
+  if (!iban) errs.push('chýba IBAN');
+  if (!total) errs.push('chýba suma');
+  if (base > 0 && vat > 0 && Math.abs((base + vat) - total) > 0.05) errs.push('nesedí DPH');
+
+  return {
+    invNo: invNo || 'NEZISTENÉ',
+    supplier: supplier || 'NEZISTENÝ',
+    ico, icDph, iban, vs, issue, due, base, vat, total,
+    status: errs.length ? 'KONTROLA: ' + errs.join(', ') : 'OK',
+  };
+}
+
+function renderTable(rows) {
+  currentRows = rows;
+  const tb = document.getElementById('resBody');
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted);">Žiadne dáta.</td></tr>';
+    return;
+  }
+  let sBase = 0, sVat = 0, sTot = 0;
+  const html = rows.map(r => {
+    sBase += r.base; sVat += r.vat; sTot += r.total;
+    const cls = r.status === 'OK' ? 'ok' : 'warn';
+    return `<tr>
+      <td><strong>${r.invNo}</strong></td>
+      <td>${r.supplier}</td>
+      <td>${r.ico}</td>
+      <td>${r.icDph}</td>
+      <td style="font-family:Consolas,monospace;font-size:11.5px;">${r.iban}</td>
+      <td>${r.vs}</td>
+      <td>${r.due}</td>
+      <td class="num">${r.base.toFixed(2)} €</td>
+      <td class="num">${r.vat.toFixed(2)} €</td>
+      <td class="num"><strong>${r.total.toFixed(2)} €</strong></td>
+      <td class="${cls}">${r.status}</td>
+    </tr>`;
+  }).join('');
+  tb.innerHTML = html + `<tr style="background:rgba(238,185,93,0.08);font-weight:700;">
+    <td colspan="7">SPOLU (${rows.length} faktúr)</td>
+    <td class="num">${sBase.toFixed(2)} €</td>
+    <td class="num">${sVat.toFixed(2)} €</td>
+    <td class="num" style="color:var(--gold);">${sTot.toFixed(2)} €</td>
+    <td class="ok">PRIPRAVENÉ</td>
+  </tr>`;
+}
+
+window.parseFromTextarea = () => {
+  const txt = document.getElementById('invText').value.trim();
+  if (!txt) return;
+  const blocks = txt.split(/\n-{3,}\n/).map(b => b.trim()).filter(Boolean);
+  renderTable(blocks.map(extractOne));
+};
+
+window.loadSampleBatch = () => {
+  document.getElementById('invText').value =
+`FAKTÚRA č. 20260101
+Dodávateľ: SlovakElektro Distribúcia s.r.o.
+IČO: 46512389 | DIČ: 2023456789 | IČ DPH: SK2023456789
+IBAN: SK89 0900 0000 0051 2345 6789
+Variabilný symbol: 20260101
+Dátum vystavenia: 15.12.2026 | Dátum splatnosti: 29.12.2026
+Základ DPH: 1 200,00 EUR | DPH 23%: 276,00 EUR | Celkom na úhradu: 1 476,00 EUR
+---
+Faktúra: FV-2026-0842
+Dodávateľ: Tatry Logistika a.s.
+IČO: 35891234 | DIČ: 2021987654 | IČ DPH: SK2021987654
+IBAN: SK31 1100 0000 0029 4411 2233
+Variabilný symbol: 20260842
+Dátum vystavenia: 16.12.2026 | Dátum splatnosti: 30.12.2026
+Cena bez DPH: 450,50 EUR | DPH 23%: 103,62 EUR | Spolu na úhradu: 554,12 EUR
+---
+Faktúra č. 20269915
+Dodávateľ: Morava Cloud Tech s.r.o.
+IČO: 09451231 | IČ DPH: CZ09451231
+IBAN: CZ65 0800 0000 1920 0014 5399
+Variabilný symbol: 20269915
+Dátum vystavenia: 17.12.2026 | Dátum splatnosti: 31.12.2026
+Základ DPH: 2 000,00 EUR | DPH 21%: 420,00 EUR | Celkom na úhradu: 2 420,00 EUR`;
+  parseFromTextarea();
+};
+
+document.getElementById('fileIn').addEventListener('change', async (e) => {
+  const parts = [];
+  for (const f of e.target.files) {
+    parts.push(await f.text());
+  }
+  if (parts.length) {
+    document.getElementById('invText').value = parts.join('\n---\n');
+    parseFromTextarea();
+  }
+});
+
+window.downloadCSV = () => {
+  if (!currentRows.length) loadSampleBatch();
+  const hdr = ['Cislo_faktury','Dodavatel','ICO','IC_DPH','IBAN','VS','Vystavene','Splatnost','Zaklad_DPH','DPH','Celkom','Validacia'];
+  const lines = [hdr.join(';')].concat(currentRows.map(r =>
+    [r.invNo, r.supplier, r.ico, r.icDph, r.iban, r.vs, r.issue, r.due, r.base.toFixed(2), r.vat.toFixed(2), r.total.toFixed(2), r.status]
+      .map(x => '"' + String(x || '').replace(/"/g, '""') + '"').join(';')
+  ));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'faktury_gdpr_export.csv';
+  a.click();
+};
+
+function isoDate(d) {
+  const m = (d || '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : new Date().toISOString().slice(0,10);
+}
+
+window.downloadPohodaXML = () => {
+  if (!currentRows.length) loadSampleBatch();
+  const items = currentRows.map((r, i) => `  <dat:dataPackItem id="INV_${String(i+1).padStart(4,'0')}" version="2.0">
+    <inv:invoice version="2.0">
+      <inv:invoiceHeader>
+        <inv:invoiceType>receivedInvoice</inv:invoiceType>
+        <inv:numberRequested>${r.invNo}</inv:numberRequested>
+        <inv:symVar>${r.vs}</inv:symVar>
+        <inv:date>${isoDate(r.issue)}</inv:date>
+        <inv:dateDue>${isoDate(r.due)}</inv:dateDue>
+        <inv:partnerIdentity><typ:address><typ:company>${r.supplier}</typ:company><typ:ico>${r.ico}</typ:ico><typ:dic>${r.icDph}</typ:dic></typ:address></inv:partnerIdentity>
+        <inv:account><typ:accountNo>${r.iban}</typ:accountNo></inv:account>
+      </inv:invoiceHeader>
+      <inv:invoiceSummary><inv:homeCurrency><typ:priceHigh>${r.base.toFixed(2)}</typ:priceHigh><typ:priceHighVAT>${r.vat.toFixed(2)}</typ:priceHighVAT><typ:priceHighSum>${r.total.toFixed(2)}</typ:priceHighSum></inv:homeCurrency></inv:invoiceSummary>
+    </inv:invoice>
+  </dat:dataPackItem>`).join('\n');
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<dat:dataPack xmlns:dat="http://www.stormware.cz/schema/version_2/data.xsd" xmlns:inv="http://www.stormware.cz/schema/version_2/invoice.xsd" xmlns:typ="http://www.stormware.cz/schema/version_2/type.xsd" id="FA001" ico="12345678" application="FakturaAI_LocalGDPR" version="2.0">\n${items}\n</dat:dataPack>`;
+  const blob = new Blob([xml], { type: 'application/xml;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pohoda_import.xml';
+  a.click();
+};
+
+function updateROI() {
+  const cnt = parseInt(document.getElementById('rngCount').value);
+  const rate = parseInt(document.getElementById('rngRate').value);
+  document.getElementById('lblCount').textContent = cnt + ' ks';
+  document.getElementById('lblRate').textContent = rate + ' €/hod';
+  const hrsMo = (cnt * 4) / 60;
+  const eurYr = Math.round(hrsMo * rate * 12);
+  document.getElementById('roiEur').textContent = eurYr.toLocaleString('sk-SK') + ' € / rok';
+  document.getElementById('roiHours').textContent = `Ušetrených ~${hrsMo.toFixed(1)} hodín každý mesiac (pri 4 min/faktúra ručne)`;
+}
+document.getElementById('rngCount').addEventListener('input', updateROI);
+document.getElementById('rngRate').addEventListener('input', updateROI);
+updateROI();
+loadSampleBatch();
+</script>
+</body>
+</html>
